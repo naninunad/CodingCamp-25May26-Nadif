@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expense &amp; Budget Visualizer</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <div class="header-brand">
+      <div class="header-brand-icon">💰</div>
+      <h1>Expense &amp; Budget Visualizer</h1>
+    </div>
+    <button id="theme-toggle" class="btn-theme" aria-label="Toggle dark/light mode">🌙 Dark Mode</button>
+  </header>
+
+  <!-- Non-blocking notices (hidden by default) -->
+  <div id="notice-storage" class="notice notice--warning" hidden>
+    LocalStorage is unavailable. Data will not be saved between sessions.
+  </div>
+  <div id="notice-corruption" class="notice notice--warning" hidden>
+    Saved data could not be read and has been cleared.
+  </div>
+  <div id="notice-chart-unavailable" class="notice notice--info" hidden>
+    Chart could not be loaded (CDN unreachable). All other features are available.
+  </div>
+
+  <main class="app-layout">
+    <!-- Left column: input form -->
+    <section class="panel panel--input" aria-label="Add Transaction">
+      <h2>Add Transaction</h2>
+      <form id="input-form" novalidate>
+        <div class="field-group">
+          <label for="input-name">Item Name</label>
+          <input id="input-name" type="text" maxlength="100" autocomplete="off">
+          <span id="error-name" class="field-error" aria-live="polite"></span>
+        </div>
+        <div class="field-group">
+          <label for="input-amount">Amount ($)</label>
+          <input id="input-amount" type="number" step="0.01" min="0.01" max="999999.99">
+          <span id="error-amount" class="field-error" aria-live="polite"></span>
+        </div>
+        <div class="field-group">
+          <label for="input-category">Category</label>
+          <select id="input-category">
+            <option value="Food">Food</option>
+            <option value="Transport">Transport</option>
+            <option value="Fun">Fun</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn--primary">Add</button>
+      </form>
+
+      <!-- Spending Limit -->
+      <div class="field-group limit-group">
+        <label for="input-limit">Spending Limit per Item ($)</label>
+        <input id="input-limit" type="number" step="0.01" min="0" placeholder="e.g. 50.00">
+        <span class="field-hint">Items above this amount will be highlighted.</span>
+      </div>
+    </section>
+
+    <!-- Right column: balance, chart, list -->
+    <section class="panel panel--main" aria-label="Overview">
+      <!-- Balance Display -->
+      <div id="balance-display" class="balance-display">
+        <span class="balance-label">Total Spending</span>
+        <span id="balance-amount">$0.00</span>
+      </div>
+
+      <!-- Pie Chart -->
+      <div id="pie-chart-container" class="chart-container">
+        <canvas id="pie-chart-canvas" aria-label="Spending by category"></canvas>
+        <div id="pie-chart-placeholder" class="chart-placeholder">
+          No spending data yet.
+        </div>
+      </div>
+
+      <!-- Transaction List -->
+      <div id="transaction-list-container">
+        <div class="list-header">
+          <h2>Transactions</h2>
+          <div class="sort-controls">
+            <label for="sort-select" class="sort-label">Sort by:</label>
+            <select id="sort-select" class="sort-select">
+              <option value="date-desc">Date (newest)</option>
+              <option value="date-asc">Date (oldest)</option>
+              <option value="amount-desc">Amount (high → low)</option>
+              <option value="amount-asc">Amount (low → high)</option>
+              <option value="category-asc">Category (A → Z)</option>
+            </select>
+          </div>
+        </div>
+        <ul id="transaction-list" class="transaction-list" aria-live="polite">
+          <!-- Populated by JS -->
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- Chart.js CDN -->
+  <script
+    src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"
+    onerror="window.__chartLoadFailed = true">
+  </script>
+  <script src="js/app.js"></script>
+</body>
+</html>
